@@ -1,0 +1,60 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('fs');
+const root='http://127.0.0.1:8098/garagem/';
+fs.mkdirSync('.test-results',{recursive:true});
+let checks=0;
+function ok(value,label){assert(value,label);checks++;}
+(async()=>{
+ const browser=await chromium.launch({headless:true,channel:'msedge'});
+ const contexts=[]; const errors=[];
+ async function client(){const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});context.setDefaultTimeout(15000);contexts.push(context);const c={context,csrf:''};c.call=async(action,data,expected=200)=>{const res=await context.request.fetch(root+'api/index.php?action='+action,{method:data===undefined?'GET':'POST',headers:data===undefined?{}:{'X-CSRF-Token':c.csrf,'Content-Type':'application/json'},...(data===undefined?{}:{data})});const body=await res.json();assert.equal(res.status(),expected,JSON.stringify(body));checks++;if(body.csrf)c.csrf=body.csrf;return body;};await c.call('bootstrap');return c;}
+ const guest=await client();
+ let res=await guest.context.request.post(root+'api/index.php?action=register',{data:{}});ok(res.status()===403,'CSRF bloqueado');
+ await guest.call('profile',{nome:'invasor'},401);
+ const owner=await client();const salt=Date.now();
+ const credentials={email:`owner${salt}@example.test`,senha:'SenhaTeste123'};
+ const form={nomeFantasia:'Oficina integrada',razaoSocial:'Oficina teste LTDA',cnpj:'11222333000181',descricao:'<img src=x onerror=alert(1)>',cep:'80000000',logradouro:'Rua A',numero:'10',bairro:'Centro',cidade:'Curitiba',uf:'PR',whatsapp:'5541999999999',horarios:'Segunda a sexta 8h às 18h',servicos:['Motor','Suspensão']};
+ await owner.call('register',{...credentials,nome:'Dono teste',tipo:'dono',telefone:'41999999999',publicationConfirmed:true,oficina:{...form,cnpj:'11444777000161'}},201);
+ const other=await client();await other.call('register',{email:`other${salt}@example.test`,senha:'SenhaTeste123',nome:'Outro dono',tipo:'dono',telefone:'41999999999',publicationConfirmed:true,oficina:{...form,cnpj:'04252011000110'}},201);
+ const enthusiast=await client();const enthusiastCredentials={email:`enthusiast${salt}@example.test`,senha:'SenhaTeste123'};
+ await enthusiast.call('register',{...enthusiastCredentials,nome:'Entusiasta teste',tipo:'entusiasta',cidade:'Curitiba'},201);
+
+ await owner.call('workshop-save',{...form,cnpj:'11111111111111'},422);
+ const {id}=await owner.call('workshop-save',form);
+ await other.call('workshop-save',{...form,id,nomeFantasia:'Invadida'},403);
+ await other.call('workshop-delete',{id},403);
+ await enthusiast.call('workshop-save',form,403);
+ await owner.call('review-save',{workshopId:id,estrelas:5,descricao:'Minha oficina'},403);
+ await enthusiast.call('review-save',{workshopId:id,estrelas:6,descricao:'Nota inválida'},422);
+ await enthusiast.call('review-save',{workshopId:id,estrelas:5,descricao:'Bom serviço'});
+ await enthusiast.call('review-save',{workshopId:id,estrelas:3,descricao:'Comentário atualizado'});
+ let data=await owner.call('bootstrap');let w=data.workshops.find(w=>w.id===id);
+ ok(w.totalAvaliacoes===1&&w.notaMedia===3,'Avaliação atualizada sem duplicar');
+ await other.call('review-delete',{id:w.avaliacoes[0].id},404);
+ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aY7sAAAAASUVORK5CYII=','base64');
+ res=await owner.context.request.post(root+'api/index.php?action=upload',{headers:{'X-CSRF-Token':owner.csrf},multipart:{workshopId:id,kind:'photo',image:{name:'foto.png',mimeType:'image/png',buffer:png}}});assert.equal(res.status(),201,await res.text());checks++;
+ res=await other.context.request.post(root+'api/index.php?action=upload',{headers:{'X-CSRF-Token':other.csrf},multipart:{workshopId:id,kind:'logo',image:{name:'logo.png',mimeType:'image/png',buffer:png}}});ok(res.status()===403,'Upload de terceiro bloqueado');
+ res=await owner.context.request.post(root+'api/index.php?action=upload',{headers:{'X-CSRF-Token':owner.csrf},multipart:{workshopId:id,kind:'photo',image:{name:'exploit.php',mimeType:'image/png',buffer:Buffer.from('<?php echo 1; ?>')}}});ok(res.status()===422,'Arquivo falso bloqueado');
+ data=await owner.call('bootstrap');w=data.workshops.find(w=>w.id===id);
+ ok(w.fotos.length===1,'Foto persistida');res=await guest.context.request.get(root+w.fotos[0].url);ok(res.status()===200&&res.headers()['content-type']==='image/png','Foto servida com tipo correto');
+ await other.call('photo-delete',{id:w.fotos[0].id},404);
+ await enthusiast.call('state',{key:'saved',value:['suspensao']});
+ await enthusiast.call('state',{key:'checks',value:{'teste':true}});
+ const reentry=await client();await reentry.call('login',enthusiastCredentials);
+ data=await reentry.call('bootstrap');ok(data.state.saved.includes('suspensao')&&data.state.checks.teste,'Estado por conta entre sessões');
+ data=await other.call('bootstrap');ok(data.state.saved.length===0,'Isolamento de favoritos');
+ const page=await owner.context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(root+'#minha-oficina/'+id);await page.locator('#owner-form').waitFor();
+ await page.locator('[name=nomeFantasia]').fill('Oficina atualizada no site');await page.locator('#owner-form button[type=submit]').click();await page.waitForFunction(()=>document.querySelector('.owner-summary h2')?.textContent==='Oficina atualizada no site');
+ await page.goto(root+'#oficina/'+id);await page.locator('h1').filter({hasText:'Oficina atualizada'}).waitFor();ok(await page.locator('img[src=x]').count()===0,'XSS escapado');
+ await page.screenshot({path:'.test-results/site-integrado-oficina.png',fullPage:true});
+ for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:844});for(const route of ['inicio','guias','guia/suspensao','oficinas','oficina/'+id,'minha-oficina/'+id,'perfil','salvos','sobre']){await page.goto(root+'#'+route);await page.waitForTimeout(80);ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Sem overflow '+width+' '+route);}}
+ const page2=await guest.context.newPage();page2.on('pageerror',e=>errors.push(e.message));await page2.goto(root+'#cadastro');await page2.locator('#register-form').waitFor();await page2.locator('[name=nome]').fill('Cadastro pela tela');await page2.locator('[name=email]').fill(`ui${salt}@example.test`);await page2.locator('[name=senha]').fill('SenhaTela123');await page2.locator('[name=confirmacao]').fill('SenhaTela123');await page2.locator('[name=cidade]').fill('Curitiba');await page2.locator('#register-form button[type=submit]').click();await page2.waitForURL('**/#perfil');await page2.locator('#profile-form').waitFor();
+ await page2.goto(root+'#guias');await page2.locator('[data-save=suspensao]').click();await page2.waitForFunction(()=>document.querySelector('#saved-count').textContent==='1');await page2.reload();await page2.waitForFunction(()=>document.querySelector('#saved-count').textContent==='1');checks++;
+ await page2.locator('[data-logout]').click();await page2.waitForURL('**/#login');await page2.locator('#login-form').waitFor();await page2.locator('[name=email]').fill(`ui${salt}@example.test`);await page2.locator('[name=senha]').fill('SenhaTela123');await page2.locator('#login-form button[type=submit]').click();await page2.waitForURL('**/#perfil');checks++;
+ await page2.goto(root+'#oficina/'+id);await page2.locator('#review-form [name=descricao]').fill('Avaliação pela tela');await page2.locator('#review-form button').first().click();await page2.waitForFunction(()=>document.querySelector('#review-form h3')?.textContent==='Editar minha avaliação');checks++;
+ await page2.screenshot({path:'.test-results/site-integrado-celular.png',fullPage:true});
+ ok(errors.length===0,JSON.stringify(errors));
+ fs.writeFileSync('.test-results/site-integration-fixture.json',JSON.stringify({ownerEmail:credentials.email,enthusiastEmail:enthusiastCredentials.email,workshopId:id,db:process.env.TEST_DATABASE||'isolado'}));
+ console.log('PASSOU: '+checks+' verificações de API, permissões, cadastro/login, persistência, imagens e layout.');await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,125 @@
+[
+  {
+    "id": "exemplo-patrick",
+    "nomeFantasia": "Patrick Suspensões",
+    "descricao": "Especializados em suspensões especiais e preparação do chassi",
+    "horarios": "Segunda a sexta, 08:00 às 18:00",
+    "horariosPorDia": {
+      "semana": "08:00 às 18:00",
+      "sabado": "Não informado no protótipo",
+      "domingo": "Não informado no protótipo"
+    },
+    "cep": "",
+    "logradouro": "Estr. José Kalinoski",
+    "numero": "2",
+    "bairro": "Contorno",
+    "cidade": "Ponta Grossa",
+    "uf": "PR",
+    "servicos": [
+      "Suspensões a Ar",
+      "Chapeamento",
+      "Suspensões Comuns"
+    ],
+    "especialidade": "Suspensão",
+    "distanciaKm": null,
+    "notaMedia": 4.8,
+    "totalAvaliacoes": 232,
+    "avaliacoes": [
+      {
+        "id": 901,
+        "autor": "Leitor de exemplo A",
+        "data": null,
+        "estrelas": 5,
+        "descricao": "Relato fictício para demonstrar a leitura de uma avaliação. Não descreve atendimento nem serviço realizado por esta empresa.",
+        "ficticia": true
+      },
+      {
+        "id": 902,
+        "autor": "Leitor de exemplo B",
+        "data": null,
+        "estrelas": 4,
+        "descricao": "Comentário de exemplo do layout: aqui seria exibida a experiência de um cliente após verificação e publicação. Não é um depoimento real.",
+        "ficticia": true
+      },
+      {
+        "id": 903,
+        "autor": "Leitor de exemplo C",
+        "data": null,
+        "estrelas": 5,
+        "descricao": "Texto ilustrativo da interface de avaliações, sem afirmar qualidade, prazo, preço ou fatos sobre o estabelecimento.",
+        "ficticia": true
+      }
+    ],
+    "origem": "prototipo-figma",
+    "ficticia": true,
+    "logo": null,
+    "diferenciais": [],
+    "prazoMedioExemplo": "",
+    "ownerId": null,
+    "exemplo": true,
+    "whatsapp": "",
+    "fotos": []
+  },
+  {
+    "id": "exemplo-acf",
+    "nomeFantasia": "ACF Performance",
+    "descricao": "Especializados em performance e preparação automotiva",
+    "horarios": "Segunda a sexta, 08:00 às 18:00",
+    "horariosPorDia": {
+      "semana": "08:00 às 18:00",
+      "sabado": "Não informado no protótipo",
+      "domingo": "Não informado no protótipo"
+    },
+    "cep": "",
+    "logradouro": "Av. Dr. Ricardo Jafet",
+    "numero": "1050",
+    "bairro": "Ipiranga",
+    "cidade": "São Paulo",
+    "uf": "SP",
+    "servicos": [
+      "Remap",
+      "Escapamento",
+      "Turbo",
+      "Preparação de motores"
+    ],
+    "especialidade": "Performance",
+    "distanciaKm": null,
+    "notaMedia": 4.9,
+    "totalAvaliacoes": 521,
+    "avaliacoes": [
+      {
+        "id": 1001,
+        "autor": "Leitor de exemplo A",
+        "data": null,
+        "estrelas": 5,
+        "descricao": "Relato fictício para demonstrar a leitura de uma avaliação. Não descreve atendimento nem serviço realizado por esta empresa.",
+        "ficticia": true
+      },
+      {
+        "id": 1002,
+        "autor": "Leitor de exemplo B",
+        "data": null,
+        "estrelas": 4,
+        "descricao": "Comentário de exemplo do layout: aqui seria exibida a experiência de um cliente após verificação e publicação. Não é um depoimento real.",
+        "ficticia": true
+      },
+      {
+        "id": 1003,
+        "autor": "Leitor de exemplo C",
+        "data": null,
+        "estrelas": 5,
+        "descricao": "Texto ilustrativo da interface de avaliações, sem afirmar qualidade, prazo, preço ou fatos sobre o estabelecimento.",
+        "ficticia": true
+      }
+    ],
+    "origem": "prototipo-figma",
+    "ficticia": true,
+    "logo": null,
+    "diferenciais": [],
+    "prazoMedioExemplo": "",
+    "ownerId": null,
+    "exemplo": true,
+    "whatsapp": "",
+    "fotos": []
+  }
+]

@@ -1,13 +1,13 @@
 package Model;
 
 public class User {
-    protected int code;
+    protected long code;
     protected String name;
     protected String email;
     protected String passwordHash;
     protected String city;
 
-    public User(int code, String name, String email, String passwordHash, String city){
+    public User(long code, String name, String email, String passwordHash, String city){
         this.code = code;
         this.name = name;
         this.email = email;
@@ -47,11 +47,11 @@ public class User {
         this.name = name;
     }
 
-    public int getCode() {
+    public long getCode() {
         return code;
     }
 
-    public void setCode(int code) {
+    public void setCode(long code) {
         this.code = code;
     }
 }

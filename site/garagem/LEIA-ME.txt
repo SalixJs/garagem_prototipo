@@ -1,100 +1,64 @@
-GARAGEM — SITE PARA XAMPP
-Atualizado em 19/11/2026.
+GARAGEM — SITE PHP INTEGRADO AO JAVA E MYSQL
+Atualizado em 20/11/2026.
 
-Copie esta pasta inteira para C:\xampp\htdocs\garagem e inicie o Apache.
-Acesso: http://localhost/garagem/
-HTML, CSS e JavaScript puros; sem build, pacotes ou conexão MySQL.
-dados.js deve carregar antes de app.js. A foto, os ícones e as fontes são
-servidos pelo próprio XAMPP. Copie também assets/fonts com as fontes e suas
-licenças para manter a tipografia mesmo com a internet desligada.
+1. Mantenha o MySQL do Workbench ligado (localhost:3306).
+2. No pacote completo, execute configurar-garagem.ps1 no PowerShell.
+   O instalador pede a senha de forma oculta e cria uma conta MySQL exclusiva
+   para o aplicativo, limitada a SELECT/INSERT/UPDATE/DELETE em garagem2.
+   Não salva sua senha administrativa. Não apaga registros.
+   Se o schema existente tiver colunas diferentes, a instalação é interrompida.
+3. Copie site/garagem para C:/xampp/htdocs/garagem e inicie o Apache.
+4. Abra http://localhost/garagem/ e crie sua conta.
+5. Para o Java, abra java/Garagem no IntelliJ e execute Main.java.
 
-VÍDEO E FOTOS DA PÁGINA INICIAL
+CONFIGURAÇÃO
+PHP: C:/xampp/garagem-config.php, fora de htdocs.
+Java: %USERPROFILE%/.garagem/db.properties, fora do projeto.
+As duas configurações apontam para o mesmo banco garagem2.
+Variáveis de ambiente substituem a configuração Java. Remova DB_URL/DB_USER/
+DB_PASSWORD antigos da configuração de execução se quiser usar o arquivo local.
+GARAGEM_CONFIG permite indicar outro arquivo de configuração PHP.
+GARAGEM_DB_CONFIG permite indicar outro arquivo de configuração Java.
+Não publique nem envie esses arquivos: contêm a senha da conta de aplicação.
 
-A capa usa um loop silencioso de 15,16 s em MP4 (H.264), montado a partir
-de cinco trechos em velocidade original e com transições de 0,2 s.
-O celular em pé recebe a versão vertical. Em paisagem, a página usa um
-recorte panorâmico por trecho. Ambas as versões preenchem a tela mantendo
-a proporção da imagem. A versão vertical usa os 540 × 960 da gravação
-original (9,2 MB). A panorâmica amplia o recorte para 1600 × 900 (21,5 MB).
-A reprodução é automática. Com movimento reduzido ou economia de dados
-sinalizada pelo navegador, a capa exibe uma imagem estática.
+RECURSOS
+Cadastro de entusiasta/dono, login e logout, edição de perfil e senha;
+favoritos e checklists por conta; preferências; catálogo e filtros;
+cadastro/edição/exclusão de oficinas pelo dono; serviços e horários;
+upload de logo e até seis fotos; avaliações dos entusiastas e média real.
+Java e PHP compartilham as tabelas e o formato de hash PBKDF2-SHA256.
+As alterações do Java aparecem no site ao recarregar a página.
 
-O arquivo identidade.css aplica a paleta e a tipografia do DESIGN.md
-às seções abaixo da capa e às páginas internas. As regras de disposição
-e os pontos de adaptação para celular ficam em style.css.
+ESTRUTURA
+api/: sessões, validação, consultas e autorização no servidor.
+css/, js/, img/, fonts/, videos/: apresentação e mídias.
+includes/: cabeçalho e rodapé.
+database/web.sql: tabelas adicionais para conteúdo editorial e estado por conta.
+database/guides.json: conteúdo inicial dos guias, ainda a validar.
+tools/install.php: instalador somente CLI, não acessível pela web.
+O schema principal continua em java/Garagem/database/schema.sql.
 
-A seção de fotos liga a picape ao guia de suspensão e o motor ao guia
-de turbo. Para acrescentar fotos, coloque as imagens em assets/ e preencha
-uma das duas entradas vazias de fotosDaCapa no fim de dados.js. Informe
-arquivo, ID de um guia existente e descrição da imagem para acessibilidade.
-Cada espaço aparece assim que tiver uma foto e um guia correspondente.
+UPLOADS
+Imagens ficam em C:/xampp/garagem-uploads, fora da pasta pública.
+São servidas pela API como imagens, com nomes aleatórios e validação no servidor.
+Limite: PNG/JPEG/WebP, 5 MB, 40 megapixels, seis fotos por oficina.
+O .htaccess configura os limites no Apache com módulo PHP do XAMPP.
+Exclusão feita pelo site remove arquivo e referência. Exclusões feitas diretamente
+no Java/MySQL podem deixar arquivos sem referência, que deixam de ser servidos.
 
-MODO DEMONSTRAÇÃO: SEM SENHA REAL, SEM CONTA REAL
+LIMITES
+Não há recuperação de senha por e-mail nem validação de propriedade por e-mail.
+A conta pode trocar sua senha informando a atual. A troca encerra outras sessões.
+CNPJ: apenas o formato numérico do projeto. Conteúdo legal e valores editoriais
+permanecem a validar. Cadastro de oficina não é certificação independente.
+Antes de publicar na internet, configure HTTPS e o servidor de produção.
+GitHub Pages não executa PHP/MySQL. O Java continua sendo administração local;
+a autorização por dono/entusiasta é aplicada no PHP para os usuários do site.
 
-Em #login, escolha Entusiasta ou Dono de oficina e use uma entrada rápida.
-Não há autenticação real. Não digite credenciais reais.
-A sessão local guarda somente tipo, nome fixo de exemplo e, para o dono,
-o ID da oficina de exemplo (Patrick Suspensões ou ACF Performance).
-Sair remove essa sessão. Recarregar mantém a sessão quando o navegador
-permite armazenamento. Login real exige backend, hash de senha e autorização
-no servidor; o backend Java/JDBC continua planejado, sem integração aqui.
 
-Ambos os perfis têm Início, Oficinas, Guia e Perfil. A única aba adicional
-do dono é Minha oficina. Visitante continua acessando guias e oficinas.
-Minha oficina bloqueia visitante e entusiasta apenas na interface; qualquer
-pessoa pode modificar JavaScript/storage. Isso não protege dados reais.
-
-ARMAZENAMENTO LOCAL
-
-- garagem.saved: favoritos de guias.
-- garagem.checks: marcações de preparação, com chaves v2.
-- garagem.demo.session: tipo, nomeExibicao e oficinaId somente para dono.
-- garagem.demo.preferencias: cidade e especialidades de interesse.
-- garagem.demo.minhaOficina.9 ou .10: textos de exemplo, endereço de exemplo,
-  horários, serviços e status visual da respectiva oficina.
-
-Favoritos, checklists e preferências são compartilhados pelos perfis de
-exemplo neste navegador/origem. As duas oficinas têm edições separadas.
-Sair não apaga favoritos ou edições. Restaurar exemplo original remove a
-edição daquela oficina. Rascunho/Publicada é apenas visual, não publicação.
-
-A edição permite somente os campos explicitamente listados. Não guarda
-senha, e-mail, CNPJ, notas, origem, WhatsApp, arquivos ou metadados de arquivos.
-Use SOMENTE dados de exemplo. Há bloqueio de padrões comuns de documentos e
-e-mail em texto livre, mas ele não é um detector universal de dados pessoais.
-Logo e fotos mostram apenas nome/tipo/tamanho na tela, sem leitura, upload,
-persistência ou alteração da imagem pública.
-
-#cadastro continua descartando os dados digitados. Ao concluir oferece
-entrar com um perfil fixo de demonstração, sem reutilizar nome/e-mail/CNPJ.
-O dono escolhe qual das duas oficinas do protótipo deseja demonstrar.
-
-CATÁLOGO E ORIGENS
-
-11 guias editoriais a validar. Custos e valores são exemplos fictícios,
-não cotações ou taxas oficiais. Guias não substituem o órgão de trânsito.
-
-10 oficinas: oito fictícias e duas transcritas do protótipo fornecido:
-Patrick Suspensões (4,8 / 232) e ACF Performance (4,9 / 521).
-Essas notas/totais são exemplos do Figma, não depoimentos verificados.
-Cada uma mostra três relatos ilustrativos, sem afirmar fatos sobre a empresa.
-CEP, distância e horários de fim de semana não foram inventados.
-O interruptor de exemplos inclui as duas oficinas do protótipo.
-
-origem pode ser ficticia, prototipo-figma ou real-verificada.
-O selo Verificada exige origem real-verificada e verificadoEm válido.
-WhatsApp só vira link com essa verificação e número válido no catálogo.
-Nenhum perfil atual tem contato habilitado. Há um modelo comentado de
-oficina real em dados.js para preencher após verificação e autorização.
-Oficina real começa sem avaliações, sem nota fictícia.
-
-DOCUMENTAÇÃO
-
-Leia VALIDACAO-E-MAPEAMENTO.md: relações com o SQL, campos ausentes, limites,
-verificações e pendências. Nenhum banco, Java ou diagrama foi alterado.
-O MANIFESTO.sha256 da raiz corresponde ao pacote original, não às edições.
-
-Origem do projeto: https://github.com/SalixJs/Projeto_garagem
-Fotografia: Unsplash, https://unsplash.com/photos/1503376780353-7e6692767b70
-Imagem: images.unsplash.com/photo-1503376780353-7e6692767b70
-Fontes: Barlow Condensed e DM Sans. Ícones vetoriais da interface.
+ATUALIZAÇÃO 21/11/2026 — CATÁLOGO E CADASTROS
+Os 11 guias e seus conteúdos vêm do MySQL (guides/guide_content).
+Patrick Suspensões e ACF Performance ficam em workshop_examples, marcados como exemplos, sem contato nem avaliações reais.
+Entusiasta: nome, e-mail, senha e cidade. Dono: responsável, oficina, endereço, serviços/horários e imagens em cinco etapas.
+Conta, oficina e imagens são gravadas juntas; falhas desfazem o cadastro. Logo opcional e até seis fotos, 5 MB cada.
+Validação: 44 verificações do novo cadastro e 77 de regressão em banco isolado. Dados de testes removidos.

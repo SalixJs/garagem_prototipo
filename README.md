@@ -22,13 +22,16 @@ Pacote de continuidade do projeto, reunido em **12/11/2026** para trabalhar em o
 | `docs/TRANSFERENCIA.md` | Ajustes feitos nas cópias, limitações e verificações |
 | `MANIFESTO.sha256` | Hash SHA-256 dos arquivos entregues, exceto o próprio manifesto |
 
-## Abrir o site no outro PC
+## Executar o conjunto integrado
 
-1. Copie a pasta `site/garagem` para a pasta `htdocs` do seu XAMPP.
-2. Inicie o Apache no painel do XAMPP.
-3. Abra <http://localhost/garagem/>.
+1. Inicie o MySQL usado no Workbench.
+2. Execute `configurar-garagem.ps1` pelo PowerShell e digite a senha apenas na solicitação oculta.
+3. Copie `site/garagem` para `C:/xampp/htdocs/garagem`, inicie o Apache e abra <http://localhost/garagem/>.
+4. Abra `java/Garagem` no IntelliJ e execute `Main.java`.
 
-O site é HTML, CSS e JavaScript. Não precisa de MySQL, npm ou compilação. Favoritos e checklist são locais ao navegador e não estão sincronizados com o Java. Fontes do Google exigem internet; há fontes alternativas locais.
+PHP e Java usam o mesmo `garagem2`, incluindo hashes de senha compatíveis. O instalador cria tabelas ausentes, guias editoriais e um usuário de banco restrito ao aplicativo; não apaga dados nem converte silenciosamente um schema diferente. As credenciais ficam fora do projeto: `C:/xampp/garagem-config.php` e `%USERPROFILE%/.garagem/db.properties`.
+
+O site oferece contas reais, sessões, favoritos/checklists por conta, oficinas com serviços/fotos e avaliações. O console Java permanece administrativo. Leia [instalação e limites](site/garagem/LEIA-ME.txt) e [validação da integração](site/garagem/VALIDACAO-E-MAPEAMENTO.md). PHP/MySQL requer servidor próprio; GitHub Pages não executa esta aplicação.
 
 ## Restaurar os bancos
 
@@ -52,7 +55,7 @@ Configure no ambiente de execução do IntelliJ:
 
 Não basta criar um arquivo `.env`: estes projetos leem variáveis de ambiente com `System.getenv`.
 
-Atualização Java de 18/11/2026: o Garagem possui `Main` vazio, `UserDAO.insert` e `EnthusiastDAO.insert` com transação. O construtor de `Enthusiast` agora recebe e-mail antes do hash. Ainda não há interface Java ou autenticação. O DAO usa `enthusiast(code)`, enquanto o rascunho SQL define `id_enthusiast`: é necessário alinhar essa coluna antes de executar o cadastro. Os IDs no modelo Java continuam `int`, enquanto o rascunho usa `BIGINT UNSIGNED`. A clínica possui `Main` (Swing) e `Main2` (exercício que altera registros); **o banco `clinica_veterinaria` não faz parte deste pacote**, pois foram solicitados apenas `garagem` e `garagem2`.
+Atualização Java de 20/11/2026: console com CRUD de usuários, oficinas, guias e avaliações, mantendo Model/DAO/Controller/View/Util. Senhas com hash, IDs long, FKs alinhadas e transações verificadas. Veja [como preparar o banco e executar](java/Garagem/README.md). O schema de instalação está em `java/Garagem/database/schema.sql`; a integração foi instalada no MySQL do Workbench, preservando as tabelas existentes. O PHP agora oferece autenticação e acessa o mesmo banco do Java. A clínica permanece apenas como referência.
 
 ## Origem
 

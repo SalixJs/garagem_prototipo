@@ -9,3 +9,8 @@ target/
 node_modules/
 Thumbs.db
 .DS_Store
+
+.test-results/
+garagem-config.php
+
+.configuracao-status.txt

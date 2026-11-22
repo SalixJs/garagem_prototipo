@@ -1,5 +1,17 @@
 # Continuidade do Garagem em outro computador
 
+## Integração em 20/11/2026 — substitui os estados históricos abaixo
+
+PHP e Java agora compartilham garagem2. API com sessões/CSRF, hashes compatíveis, autorização por dono/entusiasta, favoritos/checklists na conta, avaliações, serviços e uploads reais. O instalador configurar-garagem.ps1 pede a senha localmente, usa uma conta restrita ao aplicativo e grava configuração fora do repositório. Testes isolados da API/navegador e interoperabilidade passaram. Não publicar credenciais. Ver site/garagem/LEIA-ME.txt.
+
+
+## Atualização Java em 20/11/2026 — estado atual
+
+O usuário confirmou o escopo de console com CRUD de usuários/oficinas, guias e avaliações. Implementado em `java/Garagem`, mantendo JDBC, herança e pacotes Model/DAO/Controller/View/Util. Aproveitadas as correções locais de WorkshopOwner e Enthusiast. SHA remoto conferido: 6f82625, sem atualização adicional de Java no fetch.
+
+`java/Garagem/README.md` contém execução, schema e limites. Há instalação sem DROP/ALTER, passwords PBKDF2, consultas sem hashes, transações testadas e IDs long. Verificados 44 cenários nos DAOs e 21 no console em MySQL 8.0.46 separado na porta 3308. O banco de uso não foi alterado. Não há autenticação por conta ou integração PHP; é um console administrativo local. Os trechos abaixo sobre Main vazio e DAOs incompletos são históricos. PHP/mobile e este Java estão modificados localmente, ainda sem novo push nesta etapa.
+
+
 ## Atualização Java em 18/11/2026
 
 Fontes sincronizados de `IdeaProjects/Garagem/src`, sem alterar o projeto de origem. Agora há `Main` vazio, `UserDAO.insert` e `EnthusiastDAO.insert` com commit/rollback. O construtor de `Enthusiast` foi corrigido na origem para `(code, name, email, passwordHash, city)`. A conexão padrão aponta para `garagem2`, mantendo credenciais em variáveis de ambiente.
