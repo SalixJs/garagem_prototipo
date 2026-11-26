@@ -1,4 +1,5 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
+if (-not $env:GARAGEM_DB_CONFIG) { $env:GARAGEM_DB_CONFIG = Join-Path $env:USERPROFILE '.garagem/db.properties' }
 Push-Location $PSScriptRoot
 try {
     $driver = Join-Path $PSScriptRoot '../../dependencias/mysql-connector-j-26.7.0/mysql-connector-j-26.7.0.jar'

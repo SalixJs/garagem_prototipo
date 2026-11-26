@@ -91,7 +91,13 @@ public class GaragemController {
                 : old == null || old instanceof Enthusiast ? new Enthusiast(code, name, email, hash, city)
                 : new User(code, name, email, hash, city);
         if (action == 4) users.update(value);
-        else if (owner) new WorkshopOwnerDAO().insert((WorkshopOwner) value);
+        else if (owner) {
+            view.message("Agora preencha os dados da oficina desse responsável.");
+            Workshop w = new Workshop(0,"","","","","","","","","","","",0);
+            workshopFields(w, 1);
+            new WorkshopOwnerDAO().insert((WorkshopOwner) value, w);
+            view.message("Oficina salva. Código: " + w.getCode());
+        }
         else new EnthusiastDAO().insert((Enthusiast) value);
         view.message("Usuário salvo. Código: " + value.getCode());
     }
@@ -108,6 +114,13 @@ public class GaragemController {
             view.message(w.getStreet() + ", " + w.getAddressNumber() + " " + w.getComplement() + " | " + w.getNeighborhood() + " | " + w.getCity() + "/" + w.getStateCode() + " | CEP " + w.getPostalCode());
             view.message(w.getDescription()); return;
         }
+        workshopFields(w, action);
+        w.setOwnerCode(action == 4 ? view.editNumber("Código do dono", w.getOwnerCode()) : view.number("Código do dono cadastrado"));
+        if (action == 4) workshops.update(w); else workshops.insert(w);
+        view.message("Oficina salva. Código: " + w.getCode());
+    }
+
+    private void workshopFields(Workshop w, int action) {
         w.setTradeName(field("Nome fantasia", w.getTradeName(), action));
         w.setLegalName(field("Razão social", w.getLegalName(), action));
         w.setCnpj(field("CNPJ numérico", w.getCnpj(), action));
@@ -119,9 +132,6 @@ public class GaragemController {
         w.setNeighborhood(field("Bairro", w.getNeighborhood(), action));
         w.setCity(field("Cidade", w.getCity(), action));
         w.setStateCode(field("UF", w.getStateCode(), action));
-        w.setOwnerCode(action == 4 ? view.editNumber("Código do dono", w.getOwnerCode()) : view.number("Código do dono cadastrado"));
-        if (action == 4) workshops.update(w); else workshops.insert(w);
-        view.message("Oficina salva. Código: " + w.getCode());
     }
 
     private void guide(int action, long code) throws SQLException {
@@ -170,7 +180,8 @@ public class GaragemController {
     }
 
     private void databaseError(SQLException e) {
-        if (e.getErrorCode() == 1062) view.message("Já existe registro com este e-mail, CNPJ ou par entusiasta/oficina.");
+        if (e.getCause() instanceof ClassNotFoundException) view.message("Driver MySQL ausente. Adicione o JAR da pasta lib às dependências do IntelliJ ou execute abrir.cmd.");
+        else if (e.getErrorCode() == 1062) view.message("Já existe registro com este e-mail, CNPJ ou par entusiasta/oficina.");
         else if (e.getErrorCode() == 1451) view.message("Exclusão bloqueada: existem registros vinculados. Remova ou transfira as oficinas primeiro.");
         else if (e.getErrorCode() == 1452) view.message("Vínculo inválido: confira se o dono, entusiasta ou oficina existe no perfil correto.");
         else view.message("Não foi possível concluir a operação. Confira o schema, o driver e DB_URL/DB_USER/DB_PASSWORD. SQLState: " + e.getSQLState() + "; código: " + e.getErrorCode());

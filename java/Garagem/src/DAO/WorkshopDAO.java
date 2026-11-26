@@ -9,15 +9,20 @@ import java.util.List;
 
 public class WorkshopDAO {
     public void insert(Workshop value) throws SQLException {
+        try (Connection conn = ConnectionFactory.getConnection()) {
+            value.setCode(insert(conn, value));
+        }
+    }
+
+    public long insert(Connection conn, Workshop value) throws SQLException {
         Validation.workshop(value);
         String sql = "INSERT INTO workshops (trade_name, legal_name, cnpj, description, postal_code, street, address_number, complement, neighborhood, city, state_code, fk_owner) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        try (Connection conn = ConnectionFactory.getConnection();
-             PreparedStatement stm = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement stm = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             bind(stm, value);
             stm.executeUpdate();
             try (ResultSet rs = stm.getGeneratedKeys()) {
                 if (!rs.next()) throw new SQLException("Código não gerado.");
-                value.setCode(rs.getLong(1));
+                return rs.getLong(1);
             }
         }
     }

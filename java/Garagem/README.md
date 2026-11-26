@@ -41,7 +41,7 @@ No terminal, dentro da pasta `Garagem`, execute:
 
 O script compila em `out` e inicia o menu. Procura o driver no caminho original `../../dependencias/mysql-connector-j-26.7.0/` e, alternativamente, em `lib/`. `java` e `javac` devem estar no PATH.
 
-Cadastre primeiro um dono, depois sua oficina; cadastre um entusiasta antes de uma avaliação. Use os códigos exibidos nas listagens para os vínculos. Guias são independentes.
+Ao cadastrar um dono, o menu continua diretamente para os dados da primeira oficina. Ambos são salvos na mesma transação, com vínculo automático. O menu Oficinas permite cadastrar oficinas adicionais para donos existentes; cadastre um entusiasta antes de uma avaliação. Use os códigos exibidos nas listagens para os vínculos. Guias são independentes.
 
 Na edição, Enter mantém o valor e `-` limpa campos opcionais. Nas confirmações, responda `s` ou `n`. O menu pede confirmação e explica os efeitos antes de excluir. Donos com oficinas não podem ser excluídos; transfira ou exclua a oficina antes. A exclusão de usuário ou oficina remove avaliações vinculadas conforme as FKs do schema.
 
@@ -73,3 +73,7 @@ O terminal normal oculta a senha; o console de execução da IDE pode exibi-la e
 Execute `configurar-garagem.ps1` na raiz do pacote para instalar o schema compartilhado e a configuração local. ConnectionFactory lê `%USERPROFILE%/.garagem/db.properties` (ou `GARAGEM_DB_CONFIG`); variáveis DB_URL/DB_USER/DB_PASSWORD têm prioridade. Não versionar esse arquivo. A conta de aplicação usa permissões de dados, sem DDL.
 
 Usuários criados no console podem entrar no site com a senha cadastrada. O formato PBKDF2-SHA256 é compartilhado. Oficinas, guias e avaliações alterados no Java aparecem no site após atualizar a página. `tests/WebIntegrationTest.java` verifica a leitura dos cadastros PHP, o hash e gravações Java em um banco de teste isolado.
+
+## Integrante e uso de IA
+
+Matheus Otávio Salvador. Implementação e revisão assistidas pelo Codex; consulte a seção de transparência no README da raiz.

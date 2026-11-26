@@ -35,11 +35,11 @@ public class ConsoleTest {
         check(run("").contains("Entrada encerrada"));
         check(run(lines("1","1","n","Pessoa console","pessoa@example.test","Curitiba","SenhaConsole123","0","0")).contains("Usuário salvo"));
         long enthusiast = users.list().get(0).getCode();
-        check(run(lines("1","1","s","Dono console","owner@example.test","Curitiba","41999999999","SenhaConsole123","0","0")).contains("Usuário salvo"));
+        check(run(lines("1","1","s","Dono console","owner@example.test","Curitiba","41999999999","SenhaConsole123","Oficina console","Oficina LTDA","11222333000181","Descrição","80000000","Rua A","1","","Centro","Curitiba","PR","0","0")).contains("Usuário salvo"));
         long owner = users.list().get(1).getCode();
         check(run(lines("1","4",Long.toString(owner),"Dono editado","","","","","2","3",Long.toString(owner),"0","0")).contains("Dono editado"));
         check(users.findById(owner).getName().equals("Dono editado"));
-        check(run(lines("2","1","Oficina console","Oficina LTDA","11222333000181","Descrição","80000000","Rua A","1","","Centro","Curitiba","PR",Long.toString(owner),"0","0")).contains("Oficina salva"));
+        check(workshops.list().size() == 1 && workshops.list().get(0).getOwnerCode() == owner);
         long workshop = workshops.list().get(0).getCode();
         check(run(lines("2","4",Long.toString(workshop),"Oficina editada","","","","","","","","","","","","2","3",Long.toString(workshop),"0","0")).contains("Oficina editada"));
         check(workshops.findById(workshop).getTradeName().equals("Oficina editada"));
@@ -56,6 +56,10 @@ public class ConsoleTest {
         check(run(lines("1","5",Long.toString(owner),"s","0","0")).contains("Exclusão bloqueada"));
         check(run(lines("4","5",Long.toString(review),"s","0","2","5",Long.toString(workshop),"s","0","3","5",Long.toString(guide),"s","0","1","5",Long.toString(owner),"s","5",Long.toString(enthusiast),"s","0","0")).contains("Até mais!"));
         check(users.list().isEmpty() && workshops.list().isEmpty() && guides.list().isEmpty() && reviews.list().isEmpty());
+        check(run(lines("1","1","s","Dono interrompido","interrompido@example.test","Curitiba","41999999999","SenhaConsole123")).contains("Entrada encerrada"));
+        check(users.list().isEmpty());
+        check(run(lines("1","1","s","Dono inválido","invalido@example.test","Curitiba","41999999999","SenhaConsole123","Oficina","Razão","00000000000000","","80000000","Rua","1","","Centro","Curitiba","PR","0","0")).contains("CNPJ inválido"));
+        check(users.list().isEmpty() && workshops.list().isEmpty());
         System.out.println("PASSOU: " + checks + " verificações dos menus, CRUD, cancelamento e entrada inválida.");
     }
 }
