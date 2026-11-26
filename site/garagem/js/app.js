@@ -132,8 +132,7 @@ function renderGuide(id) {
       </aside></div>
       <section class="reading legal-section" id="legalizacao" tabindex="-1"><h2>Etapas do processo</h2>
         <p>Roteiro de consulta, não instrução oficial. Etapas e documentos: a validar. Confirme autorização prévia, ordem e exigências para o seu caso. Valores não são taxas oficiais.</p>
-        <div class="notice"><strong>Valores fictícios de exemplo</strong><p>As faixas abaixo não são taxas oficiais, cotações ou cobranças obrigatórias. Servem apenas para demonstrar a interface; uma etapa pode não ter cobrança própria. Não some os valores para estimar o custo real: serviços podem estar incluídos em outros.</p></div>
-        <ol class="legal-steps">${guide.legalizacao.etapas.map(step => `<li><h3>${step.numero}. ${escapeHTML(step.titulo)}</h3><p>${escapeHTML(step.descricao)}</p><h4>Documentos para separar ou confirmar</h4>${listHTML(step.documentosNecessarios)}<p><strong>${step.valorExemplo ? 'Faixa fictícia:' : 'Valor estimado:'}</strong> ${escapeHTML(step.valor)}</p>${step.valorExemplo ? '<p class="help" data-example-price>Exemplo a validar — não é taxa oficial nem cobrança obrigatória.</p>' : ''}</li>`).join('')}</ol>
+        <ol class="legal-steps">${guide.legalizacao.etapas.map(step => `<li><h3>${step.numero}. ${escapeHTML(step.titulo)}</h3><p>${escapeHTML(step.descricao)}</p><h4>Documentos para separar ou confirmar</h4>${listHTML(step.documentosNecessarios)}<p><strong>Valor:</strong> ${escapeHTML(step.valor)}</p></li>`).join('')}</ol>
         <p>Verificação do roteiro: ${escapeHTML(guide.legalizacao.dataAtualizacao)}</p>
       </section>
       <section class="source-card reading"><h2>Fonte oficial</h2><p><strong>${escapeHTML(guide.fonte.orgao)}</strong> · ${escapeHTML(guide.fonte.nome)}</p>
@@ -205,13 +204,13 @@ function pageHeader(title,desc){return `<div class="page-heading"><a class="brea
 
 const specialties = ['Turbo','Motor','Suspensão','Freios','Áudio','Estética','Escapamento','Performance','Remap','Legalização'];
 let workshopQuery = '';
-const defaultFilters = () => ({order:'name', specialties:[], rating:0, distance:''});
+const defaultFilters = () => ({order:'name', specialties:[], rating:0});
 let workshopFilters = defaultFilters();
 function renderWorkshops() {
   main.innerHTML = `<div class="container">${pageHeader('Oficinas','Busque por cidade, serviço ou especialidade.')}<div class="page-content">
     <div class="toolbar"><label class="search">${icon('search')}<input id="workshop-search" type="search" aria-label="Buscar oficinas" placeholder="Nome, cidade ou serviço" value="${escapeHTML(workshopQuery)}"></label>
     <select id="city" aria-label="Filtrar por cidade">${options(workshops.map(w=>w.cidade),'Todas as cidades')}</select><select id="service" aria-label="Filtrar por serviço">${options(workshops.flatMap(w=>w.servicos),'Todos os serviços')}</select><button class="button light" id="filters-toggle" aria-expanded="false" aria-controls="workshop-filters">Filtros</button></div>
-    <form id="workshop-filters" class="filters-panel" hidden><h2>Refine sua busca</h2><div class="form-grid"><label class="field">Ordenar por<select name="order"><option value="name">Nome (A–Z)</option><option value="rating">Melhor avaliadas</option><option value="reviews">Mais avaliadas</option></select></label><label class="field">Avaliação mínima<select name="rating"><option value="0">Todas</option>${[1,2,3,4,5].map(n=>`<option value="${n}">${n} ou mais</option>`).join('')}</select></label></div><input type="hidden" name="distance" value=""><fieldset><legend>Especialidades</legend>${serviceChoices('specialty',[])}</fieldset><div class="actions"><button class="button" type="submit">Ver resultados</button><button class="button light" type="button" data-reset-workshops>Limpar filtros</button></div></form><p class="result-count" id="filter-summary"></p><div class="result-count" id="workshop-count" aria-live="polite"></div><div id="workshop-results" tabindex="-1"></div></div></div>`;
+    <form id="workshop-filters" class="filters-panel" hidden><h2>Refine sua busca</h2><div class="form-grid"><label class="field">Ordenar por<select name="order"><option value="name">Nome (A–Z)</option><option value="rating">Melhor avaliadas</option><option value="reviews">Mais avaliadas</option></select></label><label class="field">Avaliação mínima<select name="rating"><option value="0">Todas</option>${[1,2,3,4,5].map(n=>`<option value="${n}">${n} ou mais</option>`).join('')}</select></label></div><fieldset><legend>Especialidades</legend>${serviceChoices('specialty',[])}</fieldset><div class="actions"><button class="button" type="submit">Ver resultados</button><button class="button light" type="button" data-reset-workshops>Limpar filtros</button></div></form><p class="result-count" id="filter-summary"></p><div class="result-count" id="workshop-count" aria-live="polite"></div><div id="workshop-results" tabindex="-1"></div></div></div>`;
   document.querySelector('#city').value=city; document.querySelector('#service').value=service;
   syncWorkshopFilters(); filterWorkshops();
 }
@@ -220,7 +219,6 @@ function syncWorkshopFilters() {
   if (!form) return;
   form.elements.order.value = workshopFilters.order;
   form.elements.rating.value = workshopFilters.rating;
-  form.elements.distance.value = workshopFilters.distance;
   form.querySelectorAll('[name="specialty"]').forEach(input => { input.checked = workshopFilters.specialties.includes(input.value); });
 }
 // Função pura: a mesma combinação é aplicada a busca, cidade e filtros avançados.
@@ -230,48 +228,43 @@ function matchingWorkshops() {
     (!city || w.cidade === city) && (!service || w.servicos.includes(service)) &&
     normalize(`${w.nomeFantasia} ${w.cidade} ${w.uf} ${w.especialidade} ${w.servicos.join(' ')}`).includes(normalize(workshopQuery)) &&
     (!filters.specialties.length || filters.specialties.some(value => w.servicos.includes(value) || w.especialidade === value)) &&
-    (w.notaMedia ?? 0) >= filters.rating &&
-    (!filters.distance || (Number.isFinite(w.distanciaKm) && (filters.distance === '20+' ? w.distanciaKm >= 20 : w.distanciaKm <= Number(filters.distance))))
+    (w.notaMedia ?? 0) >= filters.rating
   ).sort((a,b) => {
-    const difference = filters.order === 'rating' ? b.notaMedia-a.notaMedia : filters.order === 'reviews' ? b.totalAvaliacoes-a.totalAvaliacoes : (a.distanciaKm ?? Infinity)-(b.distanciaKm ?? Infinity);
+    const difference = filters.order === 'rating' ? b.notaMedia-a.notaMedia : filters.order === 'reviews' ? b.totalAvaliacoes-a.totalAvaliacoes : 0;
     return difference || a.nomeFantasia.localeCompare(b.nomeFantasia,'pt-BR');
   });
 }
-function originBadge(w) { return w.exemplo ? '<span class="tag example-badge">Exemplo do protótipo · dados ilustrativos</span>' : '<span class="tag">Cadastrada pelo responsável</span>'; }
+function originBadge() { return '<span class="tag">Cadastrada pelo responsável</span>'; }
 function ratingText(w) {
   if (!w.totalAvaliacoes || !Number.isFinite(w.notaMedia)) return 'Ainda sem avaliações';
-  const suffix = w.origem === 'prototipo-figma' ? 'avaliações · exemplo do protótipo' : w.origem === 'ficticia' ? 'avaliações de exemplo' : 'avaliações';
-  return `${w.notaMedia.toFixed(1).replace('.',',')} / 5 · ${w.totalAvaliacoes} ${suffix}`;
+  return `${w.notaMedia.toFixed(1).replace('.',',')} / 5 · ${w.totalAvaliacoes} avaliações`;
 }
 function reviewDisclosure(w, count = w.avaliacoes.length) {
   if (!w.totalAvaliacoes) return 'Ainda sem avaliações';
-  if (w.origem === 'prototipo-figma') return `Mostrando exemplos de ${w.totalAvaliacoes} avaliações do protótipo: ${count} relato(s) ilustrativo(s) nesta tela. Nota e total são referências do Figma, não calculados a partir destes relatos. Nenhum comentário afirma fatos sobre a empresa.`;
-  return w.origem === 'ficticia' ? `${count} relato(s) fictício(s) exibido(s), de ${w.totalAvaliacoes} exemplos. Não representam clientes reais.` : `${count} de ${w.totalAvaliacoes} avaliações exibidas.`;
+  return `${count} de ${w.totalAvaliacoes} avaliações exibidas.`;
 }
-function distanceText(w) { return Number.isFinite(w.distanciaKm) ? `${w.distanciaKm.toLocaleString('pt-BR')} km${w.origem === 'real-verificada'?'':' · distância simulada'}` : 'Distância não informada'; }
 function workshopCard(w) {
   return `<article class="workshop-card"><div class="workshop-top"><div class="workshop-avatar">${icon('wrench')}</div><div><h3><a href="#oficina/${w.id}">${escapeHTML(w.nomeFantasia)}</a></h3><small>${escapeHTML(w.cidade)} / ${escapeHTML(w.uf)}</small></div></div>
     ${originBadge(w)}<span class="tag">${escapeHTML(w.especialidade)}</span><p>${escapeHTML(w.descricao)}</p>
-    <p><strong>${ratingText(w)}</strong><br>${distanceText(w)}</p><a class="plain-button" href="#oficina/${w.id}">Ver perfil ${icon('arrow')}</a></article>`;
+    <p><strong>${ratingText(w)}</strong></p><a class="plain-button" href="#oficina/${w.id}">Ver perfil ${icon('arrow')}</a></article>`;
 }
 function filterWorkshops() {
   const result=matchingWorkshops();
-  const real=result.filter(w=>!w.exemplo), examples=result.filter(w=>w.exemplo);
   const orderLabel={name:'Nome (A–Z)',rating:'Melhor avaliadas',reviews:'Mais avaliadas'}[workshopFilters.order];
   document.querySelector('#filter-summary').textContent=`${orderLabel} · Nota: ${workshopFilters.rating||'todas'} · Especialidades: ${workshopFilters.specialties.join(', ')||'todas'}`;
-  document.querySelector('#workshop-count').textContent=`${real.length} oficina(s) cadastrada(s) · ${examples.length} exemplo(s)`;
-  document.querySelector('#workshop-results').innerHTML=`${real.length?`<section><h2>Oficinas cadastradas</h2><div class="workshop-grid">${real.map(workshopCard).join('')}</div></section>`:'<div class="empty"><h3>Nenhuma oficina cadastrada nesta busca</h3><p>Tente outros filtros ou cadastre sua oficina.</p><button class="button light" data-reset-workshops>Limpar filtros</button><a class="button" href="'+(account?.dono?'#minha-oficina':'#cadastro')+'">Cadastrar oficina</a></div>'}${examples.length?`<section class="section examples-section"><h2>Exemplos do protótipo</h2><p>Patrick Suspensões e ACF Performance ilustram como um perfil pode aparecer. Notas e relatos são demonstrativos.</p><div class="workshop-grid">${examples.map(workshopCard).join('')}</div></section>`:''}`;
+  document.querySelector('#workshop-count').textContent=`${result.length} oficina(s) cadastrada(s)`;
+  document.querySelector('#workshop-results').innerHTML=`${result.length?`<section><h2>Oficinas cadastradas</h2><div class="workshop-grid">${result.map(workshopCard).join('')}</div></section>`:'<div class="empty"><h3>Nenhuma oficina cadastrada nesta busca</h3><p>Tente outros filtros ou cadastre sua oficina.</p><button class="button light" data-reset-workshops>Limpar filtros</button><a class="button" href="'+(account?.dono?'#minha-oficina':'#cadastro')+'">Cadastrar oficina</a></div>'}`;
 }
 function resetWorkshops() { city = ''; service = ''; workshopQuery = ''; workshopFilters = defaultFilters(); renderWorkshops(); document.querySelector('#workshop-search').focus(); }
 function reviewCard(review) {
-  return `<article class="review-card"><h3>${escapeHTML(review.autor || 'Autor não informado')}</h3><p><strong>${review.estrelas} / 5</strong> · ${review.ficticia?'Avaliação fictícia · Sem data real':escapeHTML(review.data || 'Data não informada')}</p><p>${escapeHTML(review.descricao)}</p></article>`;
+  return `<article class="review-card"><h3>${escapeHTML(review.autor || 'Autor não informado')}</h3><p><strong>${review.estrelas} / 5</strong> · ${escapeHTML(review.data || 'Data não informada')}</p><p>${escapeHTML(review.descricao)}</p></article>`;
 }
-function workshopNotice(w) { return w.exemplo ? '<div class="notice"><strong>Perfil de exemplo</strong><p>Conteúdo transcrito do protótipo para demonstrar o site. Endereço, horários, notas e relatos não são informações verificadas. Sem contato ou avaliações reais.</p></div>' : '<div class="notice"><p>Informações fornecidas pelo responsável pela oficina. Confirme serviços, horários e condições diretamente com o estabelecimento.</p></div>'; }
+function workshopNotice() { return '<div class="notice"><p>Informações fornecidas pelo responsável pela oficina. Confirme serviços, horários e condições diretamente com o estabelecimento.</p></div>'; }
 function workshopLogo(w) {
   const initials=w.nomeFantasia.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase();
   return `<div class="profile-logo" role="img" aria-label="Logo de ${escapeHTML(w.nomeFantasia)}"><span>${escapeHTML(initials)}</span>${w.logo?`<img src="${escapeHTML(w.logo)}" alt="" data-workshop-logo>`:''}</div>`;
 }
-function whatsappLink(w) { return !w.exemplo && /^[1-9]\d{9,14}$/.test(w.whatsapp)?`https://wa.me/${w.whatsapp}`:null; }
+function whatsappLink(w) { return  /^[1-9]\d{9,14}$/.test(w.whatsapp)?`https://wa.me/${w.whatsapp}`:null; }
 function renderWorkshopReviews(w) {
   main.innerHTML = `<div class="container detail-page">${pageHeader('Avaliações completas',escapeHTML(w.nomeFantasia))}<div class="page-content reading">${workshopNotice(w)}${originBadge(w)}<a class="text-link" href="#oficina/${w.id}">Voltar ao perfil</a><p class="detail-meta">${ratingText(w)}</p><p>${reviewDisclosure(w)}</p>${w.avaliacoes.map(reviewCard).join('')}${reviewForm(w)}</div></div>`;
   document.title = `Avaliações · ${w.nomeFantasia} | Garagem`;
@@ -285,14 +278,12 @@ function renderWorkshop(id, allReviews = false) {
   main.innerHTML = `<article class="container detail-page workshop-profile"><div class="profile-top"><a class="text-link" href="#oficinas">Voltar à busca</a><span class="rating-chip">${ratingText(w)}</span></div>
     <div class="page-content"><div class="profile-identity">${workshopLogo(w)}<div><h1>${escapeHTML(w.nomeFantasia)}</h1>${originBadge(w)}<p>${escapeHTML(w.descricao)}</p></div></div>
     <address class="profile-address">${icon('pin')}<span>${escapeHTML(w.logradouro)}, ${escapeHTML(w.numero)} - ${escapeHTML(w.bairro)}<br>${escapeHTML(w.cidade)} / ${escapeHTML(w.uf)}${w.cep?` · CEP ${escapeHTML(w.cep)}`:' · CEP não informado'}</span></address>
-    <div class="profile-contact">${contact?`<a class="button" href="${contact}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`:'<button class="button dark" disabled aria-describedby="contact-unavailable">WhatsApp</button>'}<p id="contact-unavailable" class="help">${w.exemplo?'Contato indisponível em perfis de exemplo.':contact?'Contato público informado pelo responsável.':'A oficina ainda não informou um WhatsApp público.'}</p></div>
+    <div class="profile-contact">${contact?`<a class="button" href="${contact}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`:'<button class="button dark" disabled aria-describedby="contact-unavailable">WhatsApp</button>'}<p id="contact-unavailable" class="help">${contact?'Contato público informado pelo responsável.':'A oficina ainda não informou um WhatsApp público.'}</p></div>
     ${workshopNotice(w)}
     <section class="reading"><h2>Horário de funcionamento</h2>${hours?`<dl class="opening-hours"><div><dt>Segunda a sexta</dt><dd>${escapeHTML(hours.semana)}</dd></div><div><dt>Sábado</dt><dd>${escapeHTML(hours.sabado)}</dd></div><div><dt>Domingo</dt><dd>${escapeHTML(hours.domingo)}</dd></div></dl>`:`<p>${escapeHTML(w.horarios || 'Não informado')}</p>`}</section>
     <section><h2>Serviços oferecidos</h2><div class="chips">${w.servicos.map(value=>`<span class="tag">${escapeHTML(value)}</span>`).join('')}</div></section>
     <section class="reading review-summary"><h2>Avaliações</h2>${reviewForm(w)}${w.totalAvaliacoes?`<div class="rating-overview"><strong class="rating-number">${w.notaMedia.toFixed(1).replace('.',',')}</strong><div><span class="rating-stars" role="img" aria-label="${w.notaMedia.toFixed(1)} de 5">${stars}</span><p>${ratingText(w)}</p></div></div><p>${reviewDisclosure(w,Math.min(1,w.avaliacoes.length))}</p>${w.avaliacoes.slice(0,1).map(reviewCard).join('')}`:'<p>Ainda sem avaliações</p>'}<a class="button light" href="#oficina/${w.id}/avaliacoes">Ver todas as avaliações</a></section>
     <section class="workshop-gallery" aria-label="Fotos da oficina">${(w.fotos||[]).map(p=>`<img loading="lazy" src="${escapeHTML(p.url)}" alt="Foto de ${escapeHTML(w.nomeFantasia)}">`).join('')}</section>
-    ${w.diferenciais?.length?`<section class="reading" data-workshop-differentials><h2>Diferenciais${w.origem==='real-verificada'?'':' de exemplo'}</h2>${listHTML(w.diferenciais)}</section>`:''}
-    ${w.prazoMedioExemplo?`<section class="reading"><h2>Prazo médio de exemplo</h2><p data-workshop-deadline>${escapeHTML(w.prazoMedioExemplo)}</p><p class="help">Prazo fictício, sem disponibilidade ou promessa de entrega.</p></section>`:''}
     </div></article>`;
   document.title = `${w.nomeFantasia} | Garagem`;
 }
@@ -325,7 +316,7 @@ document.addEventListener('submit', event => {
   if (event.target.id !== 'workshop-filters') return;
   event.preventDefault();
   const form = event.target;
-  workshopFilters = {order:form.elements.order.value,rating:Number(form.elements.rating.value),distance:form.elements.distance.value,specialties:[...form.querySelectorAll('[name="specialty"]:checked')].map(input=>input.value)};
+  workshopFilters = {order:form.elements.order.value,rating:Number(form.elements.rating.value),specialties:[...form.querySelectorAll('[name="specialty"]:checked')].map(input=>input.value)};
   form.hidden = true;
   document.querySelector('#filters-toggle').setAttribute('aria-expanded','false');
   filterWorkshops(); document.querySelector('#workshop-results').focus();

@@ -33,10 +33,6 @@ try {
         }
         $stmt=$pdo->prepare('INSERT IGNORE INTO guide_content(fk_guide,slug,content) VALUES (?,?,?)'); $stmt->execute([$id,$guide['id'],json_encode($guide,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]);
     }
-    foreach(json_decode(file_get_contents(dirname(__DIR__).'/database/workshop-examples.json'),true,512,JSON_THROW_ON_ERROR) as $example) {
-        $stmt=$pdo->prepare('INSERT IGNORE INTO workshop_examples(slug,content) VALUES (?,?)');
-        $stmt->execute([$example['id'],json_encode($example,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]);
-    }
     $pdo->commit();
     $appUser=$settings['adminUser']; $appPassword=$settings['adminPassword'];
     if ($settings['createAppUser']??true) {

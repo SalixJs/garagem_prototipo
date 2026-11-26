@@ -1,8 +1,4 @@
 -- Extensão aditiva do schema Java/Garagem/database/schema.sql.
-CREATE TABLE IF NOT EXISTS workshop_examples (
-  slug VARCHAR(100) PRIMARY KEY,
-  content JSON NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS guide_content (
   fk_guide BIGINT UNSIGNED PRIMARY KEY,
   slug VARCHAR(100) NOT NULL UNIQUE,

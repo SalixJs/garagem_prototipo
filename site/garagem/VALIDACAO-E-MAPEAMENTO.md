@@ -1,3 +1,15 @@
+# Estado atual — 26/11/2026
+
+Front-end → API PHP/PDO → MySQL garagem2. O console Java/JDBC acessa o mesmo banco e utiliza o mesmo formato de senha; não é um servidor HTTP adicional.
+
+O catálogo usa apenas oficinas cadastradas e avaliações reais do banco. Os exemplos antigos não são consultados. As faixas fictícias de preços não são exibidas. Instalações novas criam 18 tabelas; instalações anteriores podem preservar a tabela histórica workshop_examples, sem uso.
+
+Validados em banco isolado: 44 testes de cadastro e 77 de integração, incluindo cadastro com imagens, rollback, login, permissões, favoritos, avaliações, persistência e layout de 320 a 1440 px. A interoperabilidade PHP/Java e a troca de senha também passaram. A interface de avaliação foi corrigida para não ultrapassar a tela de 320 px.
+
+Os guias continuam sendo conteúdo editorial a validar; retirar os exemplos não representa revisão jurídica das orientações. Hospedagem pública, e-mail de recuperação e moderação não foram implementados nesta etapa.
+
+## Registro das validações anteriores
+
 # Integração Garagem — 20/11/2026
 
 O site usa PHP/PDO com o mesmo `garagem2` do console Java/JDBC. Não há processo Java HTTP: o ponto de integração é o banco e o formato compatível de senha.

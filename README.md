@@ -14,7 +14,7 @@ Projeto de consulta a guias de modificações automotivas, oficinas e avaliaçõ
 - Ao cadastrar um dono no Java, o menu continua com os dados da primeira oficina. O responsável e a oficina são salvos na mesma transação, com vínculo automático; um erro desfaz o cadastro.
 - CRUD de usuários, oficinas, guias e avaliações no console.
 - Site com cadastro, login, guias, oficinas, avaliações e preferências por usuário.
-- ACF Performance e Patrick Suspensões aparecem como exemplos no site.
+- O catálogo exibe somente oficinas cadastradas e avaliações gravadas por usuários.
 
 ## Organização e arquitetura
 
@@ -45,7 +45,7 @@ Java 17+, JDBC, MySQL 8.0.16+, MySQL Connector/J, PHP 8, HTML, CSS e JavaScript.
 
 ## Banco MySQL
 
-O [SQL completo](database/01_banco_principal.sql) contém as 19 tabelas, os guias e as oficinas de exemplo. Veja [como instalar pelo Workbench e conferir os dados](database/README.md). As consultas de teste ficam separadas em `database/testes`.
+O [SQL completo](database/01_banco_principal.sql) contém as 18 tabelas e os guias iniciais. Veja [como instalar pelo Workbench e conferir os dados](database/README.md). As consultas de teste ficam separadas em `database/testes`.
 
 ## Executar o Java
 

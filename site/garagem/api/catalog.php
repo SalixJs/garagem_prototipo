@@ -17,7 +17,13 @@ function catalog(): array {
         $guide['titulo']=$g['title']; $guide['descricao']=$g['description']??''; $guide['categoria']=$g['category']??'Geral';
         $guide['exigeRegularizacao']=(bool)$g['requires_regularization'];
         $guide['situacaoLegal']=$g['requires_regularization'] ? 'exige-regularizacao' : ($content['situacaoLegal']??'a-consultar');
-        $guide['custoEstimado']=$g['estimated_cost']!==null ? 'R$ '.number_format((float)$g['estimated_cost'],2,',','.') : ($content['custoEstimado']??'A consultar');
+        $guide['custoEstimado']=$g['estimated_cost']!==null ? 'R$ '.number_format((float)$g['estimated_cost'],2,',','.') : 'A consultar';
+        $guide['custoObservacao']=$g['estimated_cost']!==null ? 'Estimativa cadastrada; confirme com a oficina.' : 'Solicite um orçamento à oficina.';
+        foreach ($guide['legalizacao']['etapas'] as &$step) {
+            if ($step['valorExemplo']??false) $step['valor']='A consultar';
+            unset($step['valorExemplo']);
+        }
+        unset($step);
         $guides[]=$guide;
     }
     $workshops=[];
@@ -35,14 +41,8 @@ function catalog(): array {
             'horarios'=>$w['opening_hours']??'','whatsapp'=>$w['public_phone']??'','cep'=>$w['postal_code'],'logradouro'=>$w['street'],
             'numero'=>$w['address_number'],'complemento'=>$w['complement']??'','bairro'=>$w['neighborhood'],'cidade'=>$w['city'],'uf'=>$w['state_code'],
             'origem'=>'cadastrada','servicos'=>$services,'especialidade'=>$services[0]??'Oficina', 'avaliacoes'=>$reviews,
-            'totalAvaliacoes'=>count($reviews),'notaMedia'=>count($reviews) ? array_sum(array_column($reviews,'estrelas'))/count($reviews) : null,'distanciaKm'=>null,
+            'totalAvaliacoes'=>count($reviews),'notaMedia'=>count($reviews) ? array_sum(array_column($reviews,'estrelas'))/count($reviews) : null,
         ];
-    }
-    foreach(query('SELECT slug,content FROM workshop_examples ORDER BY slug')->fetchAll() as $row) {
-        $example=json_decode($row['content'],true,512,JSON_THROW_ON_ERROR);
-        $example['id']=$row['slug']; $example['ownerId']=null;
-        $example['exemplo']=true; $example['origem']='prototipo-figma'; $example['whatsapp']='';
-        $workshops[]=$example;
     }
     return ['guides'=>$guides,'workshops'=>$workshops];
 }

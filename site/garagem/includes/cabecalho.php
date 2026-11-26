@@ -4,7 +4,7 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000"><meta name="description" content="Seu próximo projeto começa no Garagem. Explore modificações, prepare sua consulta de regularização e encontre oficinas.">
   <title>Garagem — Seu carro. Seu projeto.</title>
-  <link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/identidade.css"><link rel="stylesheet" href="css/mobile.css"><script src="js/dados.js" defer></script><script src="js/conta.js" defer></script><script src="js/cadastro.js" defer></script><script src="js/app.js" defer></script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/identidade.css"><link rel="stylesheet" href="css/mobile.css?v=20261126"><script src="js/dados.js?v=20261126" defer></script><script src="js/conta.js?v=20261126" defer></script><script src="js/cadastro.js?v=20261126" defer></script><script src="js/app.js?v=20261126" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Pular para o conteúdo</a>
