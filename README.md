@@ -43,6 +43,10 @@ O cadastro inicial do dono e da oficina ocorre em um único fluxo. O menu Oficin
 
 Java 17+, JDBC, MySQL 8.0.16+, MySQL Connector/J, PHP 8, HTML, CSS e JavaScript. O console usa apenas Java e o driver JDBC, sem framework.
 
+## Banco MySQL
+
+O [SQL completo](database/01_banco_principal.sql) contém as 19 tabelas, os guias e as oficinas de exemplo. Veja [como instalar pelo Workbench e conferir os dados](database/README.md). As consultas de teste ficam separadas em `database/testes`.
+
 ## Executar o Java
 
 1. Instale JDK 17 ou superior e MySQL 8. Configure `java` e `javac` no PATH.
