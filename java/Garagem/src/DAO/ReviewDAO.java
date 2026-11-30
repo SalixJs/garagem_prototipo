@@ -16,7 +16,7 @@ public class ReviewDAO {
             bind(stm, value);
             stm.executeUpdate();
             try (ResultSet rs = stm.getGeneratedKeys()) {
-                if (!rs.next()) throw new SQLException("CÃ³digo nÃ£o gerado.");
+                if (!rs.next()) throw new SQLException("Código não gerado.");
                 value.setCode(rs.getLong(1));
             }
         }
@@ -50,7 +50,7 @@ public class ReviewDAO {
              PreparedStatement stm = conn.prepareStatement("UPDATE reviews SET stars = ?, description = ?, fk_user = ?, fk_workshop = ? WHERE id_review = ?")) {
             bind(stm, value);
             stm.setLong(5, value.getCode());
-            if (stm.executeUpdate() != 1) throw new SQLException("Registro nÃ£o encontrado.");
+            if (stm.executeUpdate() != 1) throw new SQLException("Registro não encontrado.");
         }
     }
 
@@ -59,7 +59,7 @@ public class ReviewDAO {
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stm = conn.prepareStatement("DELETE FROM reviews WHERE id_review = ?")) {
             stm.setLong(1, code);
-            if (stm.executeUpdate() != 1) throw new SQLException("Registro nÃ£o encontrado.");
+            if (stm.executeUpdate() != 1) throw new SQLException("Registro não encontrado.");
         }
     }
 
