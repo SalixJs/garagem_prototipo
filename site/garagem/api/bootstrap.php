@@ -63,10 +63,10 @@ function passwordMatches(string $password, string $encoded): bool {
 }
 function currentUser(): ?array {
     if (!isset($_SESSION['user_id'])) return null;
-    $u = query('SELECT u.id_user, u.name, u.email, u.city, u.password_hash, o.id_owner, o.phone, e.id_enthusiast FROM users u LEFT JOIN workshop_owners o ON o.id_owner=u.id_user LEFT JOIN enthusiast e ON e.id_enthusiast=u.id_user WHERE u.id_user=?', [$_SESSION['user_id']])->fetch();
+    $u = query('SELECT u.id_user, u.name, u.email, u.city, u.password_hash, o.id_owner, o.phone FROM users u LEFT JOIN workshop_owners o ON o.id_owner=u.id_user WHERE u.id_user=?', [$_SESSION['user_id']])->fetch();
     if (!$u) { unset($_SESSION['user_id']); return null; }
     if (!hash_equals(hash('sha256',$u['password_hash']), $_SESSION['auth_version']??'')) { unset($_SESSION['user_id']); return null; }
-    return ['id'=>(string)$u['id_user'], 'nome'=>$u['name'], 'email'=>$u['email'], 'cidade'=>$u['city'], 'telefone'=>$u['phone'], 'dono'=>$u['id_owner'] !== null, 'entusiasta'=>$u['id_enthusiast'] !== null];
+    return ['id'=>(string)$u['id_user'], 'nome'=>$u['name'], 'email'=>$u['email'], 'cidade'=>$u['city'], 'telefone'=>$u['phone'], 'dono'=>$u['id_owner'] !== null, 'entusiasta'=>$u['id_owner'] === null];
 }
 function requireUser(): array {
     $u = currentUser(); if (!$u) fail('Entre na sua conta para continuar.', 401); return $u;

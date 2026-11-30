@@ -13,13 +13,6 @@ CREATE TABLE IF NOT EXISTS users (
         ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS enthusiast (
-    id_enthusiast BIGINT UNSIGNED PRIMARY KEY,
-    CONSTRAINT fk_enthusiast_user
-        FOREIGN KEY (id_enthusiast) REFERENCES users(id_user)
-        ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS preferences (
     id_preference BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `language` VARCHAR(35) NOT NULL DEFAULT 'pt-BR',
@@ -96,15 +89,15 @@ CREATE TABLE IF NOT EXISTS reviews (
     id_review BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     stars TINYINT UNSIGNED NOT NULL,
     description TEXT,
-    fk_enthusiast BIGINT UNSIGNED NOT NULL,
+    fk_user BIGINT UNSIGNED NOT NULL,
     fk_workshop BIGINT UNSIGNED NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT uq_reviews_author_workshop UNIQUE (fk_enthusiast, fk_workshop),
+    CONSTRAINT uq_reviews_author_workshop UNIQUE (fk_user, fk_workshop),
     CONSTRAINT chk_reviews_stars CHECK (stars BETWEEN 1 AND 5),
-    CONSTRAINT fk_reviews_enthusiast
-        FOREIGN KEY (fk_enthusiast) REFERENCES enthusiast(id_enthusiast)
+    CONSTRAINT fk_reviews_user
+        FOREIGN KEY (fk_user) REFERENCES users(id_user)
         ON DELETE CASCADE,
     CONSTRAINT fk_reviews_workshop
         FOREIGN KEY (fk_workshop) REFERENCES workshops(id_workshop)

@@ -13,12 +13,6 @@ public class EnthusiastDAO {
             try {
                 long id = new UserDAO().insert(conn, enthusiast);
 
-                String sql = "insert into enthusiast(id_enthusiast) values (?)";
-                try (PreparedStatement stm = conn.prepareStatement(sql)) {
-                    stm.setLong(1, id);
-                    stm.executeUpdate();
-                }
-
                 conn.commit();
                 enthusiast.setCode(id);
             } catch (SQLException e) {

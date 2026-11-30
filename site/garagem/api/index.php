@@ -101,7 +101,7 @@ try {
                 $file=storeImage($photo); $movedFiles[]=$file;
                 query('INSERT INTO photos(image_path,fk_workshop) VALUES (?,?)',[$file,$workshopId]);
             }
-        } else query('INSERT INTO enthusiast(id_enthusiast) VALUES (?)',[$id]);
+        }
         db()->commit(); $movedFiles=[];
         session_regenerate_id(true); $_SESSION['user_id']=$id; $_SESSION['auth_version']=hash('sha256',$hash); $_SESSION['csrf']=bin2hex(random_bytes(32));
         response(['user'=>currentUser(),'csrf'=>$_SESSION['csrf'],'workshopId'=>$workshopId],201);
@@ -188,12 +188,12 @@ try {
         $w=query('SELECT fk_owner FROM workshops WHERE id_workshop=?',[$id])->fetch();
         if (!$w) fail('Oficina não encontrada.',404);
         if ((string)$w['fk_owner']===$u['id']) fail('Você não pode avaliar sua própria oficina.',403);
-        query('INSERT INTO reviews(stars,description,fk_enthusiast,fk_workshop) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE stars=VALUES(stars),description=VALUES(description)',[$stars,$description,$u['id'],$id]);
+        query('INSERT INTO reviews(stars,description,fk_user,fk_workshop) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE stars=VALUES(stars),description=VALUES(description)',[$stars,$description,$u['id'],$id]);
         response(['ok'=>true]);
     }
     if ($action==='review-delete') {
         $id=positiveId($data['id']??'');
-        if (!query('DELETE FROM reviews WHERE id_review=? AND fk_enthusiast=?',[$id,$u['id']])->rowCount()) fail('Avaliação não encontrada na sua conta.',404);
+        if (!query('DELETE FROM reviews WHERE id_review=? AND fk_user=?',[$id,$u['id']])->rowCount()) fail('Avaliação não encontrada na sua conta.',404);
         response(['ok'=>true]);
     }
     if ($action==='photo-delete') {

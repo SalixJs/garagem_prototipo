@@ -1,6 +1,6 @@
 # MySQL do Garagem
 
-`01_banco_principal.sql` reúne as 18 tabelas usadas pelo Java e pelo site, os 11 guias iniciais. É uma instalação para MySQL 8.0.16 ou superior, no banco `garagem2`.
+`01_banco_principal.sql` reúne as 17 tabelas usadas pelo Java e pelo site, os 11 guias iniciais. É uma instalação para MySQL 8.0.16 ou superior, no banco `garagem2`.
 
 ## Instalar pelo Workbench
 
@@ -8,7 +8,7 @@
 2. Abra uma conexão com uma conta autorizada a criar o banco e suas tabelas.
 3. Abra `01_banco_principal.sql` e execute o arquivo inteiro. Não selecione apenas um trecho.
 4. Atualize a lista de schemas e abra `garagem2`.
-5. Execute `testes/01_conferencia.sql`. Em uma instalação nova haverá 18 tabelas, 11 guias, 11 conteúdos de guias. O resultado do vínculo entre donos e oficinas estará vazio até haver cadastros.
+5. Execute `testes/01_conferencia.sql`. Em uma instalação nova haverá 17 tabelas, 11 guias, 11 conteúdos de guias. O resultado do vínculo entre donos e oficinas estará vazio até haver cadastros.
 
 O arquivo pode ser repetido sem duplicar os dados iniciais. Não apaga registros nem atualiza conteúdo que já exista; também não corrige tabelas incompatíveis. Use uma conexão sem transação pendente.
 

@@ -30,8 +30,8 @@ function catalog(): array {
     foreach(query('SELECT * FROM workshops ORDER BY trade_name')->fetchAll() as $w) {
         $id=(string)$w['id_workshop'];
         $reviews=[];
-        foreach(query('SELECT r.*,u.name FROM reviews r JOIN users u ON u.id_user=r.fk_enthusiast WHERE fk_workshop=? ORDER BY r.created_at DESC,r.id_review DESC',[$id])->fetchAll() as $r) {
-            $reviews[]=['id'=>(string)$r['id_review'],'userId'=>(string)$r['fk_enthusiast'],'autor'=>$r['name'],'estrelas'=>(int)$r['stars'],'descricao'=>$r['description']??'','data'=>substr($r['created_at'],0,10)];
+        foreach(query('SELECT r.*,u.name FROM reviews r JOIN users u ON u.id_user=r.fk_user WHERE fk_workshop=? ORDER BY r.created_at DESC,r.id_review DESC',[$id])->fetchAll() as $r) {
+            $reviews[]=['id'=>(string)$r['id_review'],'userId'=>(string)$r['fk_user'],'autor'=>$r['name'],'estrelas'=>(int)$r['stars'],'descricao'=>$r['description']??'','data'=>substr($r['created_at'],0,10)];
         }
         $services=query('SELECT s.name FROM services s JOIN workshop_services ws ON ws.fk_service=s.id_service WHERE ws.fk_workshop=? ORDER BY s.name',[$id])->fetchAll(PDO::FETCH_COLUMN);
         $photos=query('SELECT id_photo,image_path FROM photos WHERE fk_workshop=? ORDER BY id_photo',[$id])->fetchAll();

@@ -30,9 +30,8 @@ public class UserDAO {
         }
     }
 
-    private static final String SELECT = "SELECT u.id_user, u.name, u.email, u.city, o.id_owner, o.phone, e.id_enthusiast "
-            + "FROM users u LEFT JOIN workshop_owners o ON o.id_owner = u.id_user "
-            + "LEFT JOIN enthusiast e ON e.id_enthusiast = u.id_user";
+    private static final String SELECT = "SELECT u.id_user, u.name, u.email, u.city, o.id_owner, o.phone "
+            + "FROM users u LEFT JOIN workshop_owners o ON o.id_owner = u.id_user";
 
     public List<User> list() throws SQLException {
         List<User> users = new ArrayList<>();
@@ -101,8 +100,6 @@ public class UserDAO {
         String name = rs.getString("name"), email = rs.getString("email"), city = rs.getString("city");
         if (rs.getObject("id_owner") != null)
             return new WorkshopOwner(code, name, email, null, city, name, rs.getString("phone"));
-        if (rs.getObject("id_enthusiast") != null)
-            return new Enthusiast(code, name, email, null, city);
-        return new User(code, name, email, null, city);
+        return new Enthusiast(code, name, email, null, city);
     }
 }

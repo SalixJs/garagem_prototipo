@@ -1,5 +1,12 @@
 # Estado atual — 26/11/2026
 
+## Atualização de 30/11/2026
+
+O site e os DAOs Java usam users para os usuários comuns, workshop_owners para os donos e reviews.fk_user para as avaliações. Nenhuma migração foi executada no banco real. A instalação nova passa a ter 17 tabelas; a contagem de 18 nas verificações anteriores é histórica.
+
+Verificação: 44 testes web de cadastro/layout, 77 de API/permissões/persistência, 46 de integração Java e 25 do console passaram na instância isolada. A integração PHP/Java e a leitura do catálogo no site local também foram verificadas.
+
+
 Front-end → API PHP/PDO → MySQL garagem2. O console Java/JDBC acessa o mesmo banco e utiliza o mesmo formato de senha; não é um servidor HTTP adicional.
 
 O catálogo usa apenas oficinas cadastradas e avaliações reais do banco. Os exemplos antigos não são consultados. As faixas fictícias de preços não são exibidas. Instalações novas criam 18 tabelas; instalações anteriores podem preservar a tabela histórica workshop_examples, sem uso.

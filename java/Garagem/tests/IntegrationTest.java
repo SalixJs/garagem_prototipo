@@ -69,7 +69,7 @@ public class IntegrationTest {
             try { fails(() -> new WorkshopOwnerDAO().insert(failed), SQLException.class); }
             finally { execute(conn, "DROP TRIGGER test_fail_profile"); }
             check(failed.getCode() == 0 && users.list().size() == 1, "Falha do perfil não reverteu usuário.");
-            execute(conn, "CREATE TRIGGER test_fail_enthusiast BEFORE INSERT ON enthusiast FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Falha simulada'");
+            execute(conn, "CREATE TRIGGER test_fail_enthusiast BEFORE INSERT ON users FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Falha simulada'");
             try { fails(() -> new EnthusiastDAO().insert(new Enthusiast(0, "Falha", "falha@example.test", hash, "")), SQLException.class); }
             finally { execute(conn, "DROP TRIGGER test_fail_enthusiast"); }
             check(users.list().size() == 1, "Rollback de entusiasta falhou.");
@@ -114,6 +114,10 @@ public class IntegrationTest {
             fails(() -> reviews.insert(new Review(0,4,"Repetida",enthusiast.getCode(),workshop.getCode())), SQLException.class);
             fails(() -> reviews.insert(new Review(0,6,"Inválida",enthusiast.getCode(),workshop.getCode())), IllegalArgumentException.class);
             fails(() -> reviews.insert(new Review(0,4,"Dono não é entusiasta",owner.getCode(),workshop.getCode())), SQLException.class);
+            review.setEnthusiastCode(owner.getCode());
+            fails(() -> reviews.update(review), SQLException.class);
+            check(reviews.findById(review.getCode()).getEnthusiastCode() == enthusiast.getCode(), "Update aceitou dono como autor.");
+            review.setEnthusiastCode(enthusiast.getCode());
             review.setStars(3); review.setDescription("Editada"); reviews.update(review); reviews.update(review);
             check(reviews.findById(review.getCode()).getStars() == 3, "Update avaliação falhou.");
             reviews.delete(review.getCode()); check(reviews.findById(review.getCode()) == null, "Exclusão avaliação falhou.");
@@ -121,7 +125,7 @@ public class IntegrationTest {
             workshops.delete(workshop.getCode()); check(reviews.list().isEmpty(), "Avaliação órfã após excluir oficina.");
             guides.delete(guide.getCode()); check(guides.list().isEmpty(), "Exclusão guia falhou.");
             users.delete(owner.getCode()); users.delete(enthusiast.getCode());
-            check(users.list().isEmpty() && count(conn,"SELECT COUNT(*) FROM workshop_owners") == 0 && count(conn,"SELECT COUNT(*) FROM enthusiast") == 0, "Perfis órfãos.");
+            check(users.list().isEmpty() && count(conn,"SELECT COUNT(*) FROM workshop_owners") == 0, "Perfis órfãos.");
             fails(() -> users.delete(owner.getCode()), SQLException.class);
             fails(() -> guides.findById(-1), IllegalArgumentException.class);
         }
