@@ -1,4 +1,4 @@
-# Garagem
+# Garagem — documentação técnica
 
 Projeto de consulta a guias de modificações automotivas, oficinas e avaliações. O site PHP e o console Java compartilham o banco MySQL `garagem2`.
 
@@ -33,11 +33,49 @@ Projeto de consulta a guias de modificações automotivas, oficinas e avaliaçõ
 
 A View recebe os dados e mostra os resultados. O Controller coordena o fluxo, e os DAOs executam as operações no banco. A herança aparece nos perfis `Enthusiast` e `WorkshopOwner`, derivados de `User`.
 
+## Fluxo entre as aplicações
+
+```text
+Navegador (HTML, CSS e JavaScript)
+    → requisições HTTP para a API PHP
+    → PDO / MySQL garagem2
+
+Console Java
+    → View → Controller → DAO
+    → JDBC / MySQL garagem2
+```
+
+O PHP atende as requisições do site. O Java é um console administrativo independente: o compartilhamento ocorre pelos registros do MySQL, sem chamadas HTTP do navegador para o Java.
+
+### Interface web e API PHP
+
+- [`js/conta.js`](site/garagem/js/conta.js) centraliza as chamadas com `fetch`, trata respostas JSON e envia o token CSRF nas operações de escrita.
+- [`api/index.php`](site/garagem/api/index.php) seleciona a operação pelo parâmetro `action`, controla a sessão e executa os fluxos de cadastro, autenticação e edição.
+- [`api/bootstrap.php`](site/garagem/api/bootstrap.php) concentra a conexão PDO, consultas parametrizadas, validações, identificação do usuário e verificação de propriedade da oficina.
+- [`api/catalog.php`](site/garagem/api/catalog.php) consulta guias, oficinas e avaliações para montar o catálogo retornado ao navegador.
+- [`api/upload.php`](site/garagem/api/upload.php) trata o envio de imagens; os caminhos são associados aos registros no banco.
+
+`GET api/index.php?action=bootstrap` retorna catálogo, usuário autenticado, estado salvo e token CSRF. As operações de escrita usam POST. Os dados seguem em JSON, exceto os fluxos com arquivos, que usam `FormData`. Erros da API retornam um campo `error` e um status HTTP; o JavaScript apresenta a mensagem correspondente.
+
+### Persistência e autenticação
+
+O PHP usa PDO com prepared statements nativos e exceções. O Java utiliza JDBC e `PreparedStatement`. O cadastro conjunto de responsável e oficina usa transação para evitar que apenas parte dos registros seja salva.
+
+PHP e Java gravam senhas no formato `pbkdf2-sha256$600000$salt$hash`: PBKDF2-HMAC-SHA256, 600.000 iterações, salt aleatório de 16 bytes e hash de 32 bytes, com salt e hash em Base64. As implementações estão em `api/bootstrap.php` e `java/Garagem/src/Util/PasswordHasher.java`.
+
+No site, a autenticação usa sessão PHP. O cookie é HttpOnly e SameSite=Lax; o atributo Secure depende de HTTPS. As alterações exigem token CSRF, e as operações sobre oficinas conferem o vínculo com o usuário autenticado. O console usa diretamente as permissões da conta MySQL configurada.
+
 ## Relacionamento entre tabelas
 
 `users.id_user` identifica o usuário. `workshop_owners.id_owner` referencia esse usuário e identifica seu perfil de dono. `workshops.fk_owner` referencia o dono da oficina. Um dono pode ter várias oficinas.
 
 O cadastro inicial do dono e da oficina ocorre em um único fluxo. O menu Oficinas permite incluir outras oficinas para um dono existente. A exclusão do responsável é bloqueada enquanto houver oficinas vinculadas. Avaliações relacionam entusiastas e oficinas.
+
+### Compatibilidade com o banco alterado manualmente
+
+O código e os scripts atualmente publicados ainda utilizam a tabela `enthusiast` e a coluna `reviews.fk_enthusiast`. O export de `garagem2` fornecido em 28/11/2026 já remove essa tabela e passa a relacionar avaliações com `users` pela coluna `reviews.fk_user`.
+
+Essa alteração ainda não foi incorporada ao PHP, aos DAOs Java e aos scripts deste repositório. Portanto, a versão publicada não é compatível com esse export sem adaptação. As consultas de perfil, o cadastro de usuários e as operações de avaliações dependem dos nomes antigos. O SQL de instalação não deve ser usado como migração sobre o banco alterado manualmente.
 
 ## Tecnologias
 
@@ -46,6 +84,15 @@ Java 17+, JDBC, MySQL 8.0.16+, MySQL Connector/J, PHP 8, HTML, CSS e JavaScript.
 ## Banco MySQL
 
 O [SQL completo](database/01_banco_principal.sql) contém as 18 tabelas e os guias iniciais. Veja [como instalar pelo Workbench e conferir os dados](database/README.md). As consultas de teste ficam separadas em `database/testes`.
+
+### Configuração das conexões
+
+| Aplicação | Configuração existente |
+|---|---|
+| Java | `DB_URL`, `DB_USER` e `DB_PASSWORD`; alternativamente, arquivo indicado por `GARAGEM_DB_CONFIG` ou `.garagem/db.properties` na pasta do usuário |
+| PHP | Arquivo indicado por `GARAGEM_CONFIG`; na instalação XAMPP descrita abaixo, `C:/xampp/garagem-config.php`. Na ausência de valores locais, utiliza `GARAGEM_DSN`, `DB_USER` e `DB_PASSWORD` |
+
+No Java, variáveis de ambiente têm prioridade sobre o arquivo. No PHP, os valores do arquivo local têm prioridade sobre os padrões obtidos do ambiente. As credenciais ficam fora do repositório. Para compartilhar os dados, as duas conexões precisam apontar para o mesmo servidor e schema.
 
 ## Executar o Java
 
@@ -71,6 +118,14 @@ GitHub Pages não executa PHP/MySQL. Consulte também [instalação do site](sit
 Em 25/11/2026, passaram 44 verificações de integração e 25 de console em MySQL isolado na porta 3308. Foram verificados CRUD, validações, transações, cadastro conjunto de dono/oficina, interrupção do preenchimento e reversão quando os dados da oficina são inválidos. Os registros dos testes foram removidos.
 
 Os testes Java recusam a execução fora de um banco de teste com nome `garagem_java_test_<número>` na porta 3308. Veja os comandos no [README do Java](java/Garagem/README.md). Não use o banco real para testes destrutivos.
+
+Os resultados acima são históricos e não comprovam compatibilidade com as alterações manuais posteriores no banco. Há também testes web em [`tests/web`](tests/web), separados dos testes Java e das consultas de conferência do SQL.
+
+## Possibilidade futura: agente de IA para legislação de trânsito
+
+Uma possibilidade futura é utilizar um agente de IA treinado especificamente para apoiar a transcrição das leis e normas de trânsito usadas nos guias, incluindo os materiais do Detran.
+
+A ideia ainda não foi implementada nem estudada em profundidade. Não há definição de modelo, dados de treinamento, processo de revisão ou integração com o sistema. Ela não faz parte das funcionalidades atuais do Garagem.
 
 ## Transparência de IA
 
